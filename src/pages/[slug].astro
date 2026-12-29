@@ -3,7 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
+import { Image } from 'astro:assets';
 import { seoPages, getPage } from '../data/seoLandingPages';
+import { photosFor } from '../data/shopPhotos';
 
 export function getStaticPaths() {
   return seoPages.map((page) => ({ params: { slug: page.slug } }));
@@ -14,6 +16,8 @@ const page = getPage(slug!)!;
 
 const site = Astro.site ?? new URL('https://www.gugugifts.com');
 const pageURL = new URL(`/${page.slug}`, site).toString();
+
+const photos = photosFor(page.slug);
 
 const related = page.related
   .map((s) => getPage(s))
@@ -86,6 +90,31 @@ const directionsURL =
         </div>
       </div>
     </section>
+
+    <!-- Photos from the store -->
+    {photos.length > 0 && (
+      <section class="pb-16 md:pb-20 px-6" aria-label="Photos from the store">
+        <ul class="max-w-6xl mx-auto flex flex-wrap justify-center gap-6">
+          {photos.map((p) => (
+            <li class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+              <figure>
+                <div class="aspect-[4/5] rounded-2xl overflow-hidden border border-gold/15 shadow-md">
+                  <Image
+                    src={p.image}
+                    alt={p.alt}
+                    widths={[400, 800]}
+                    sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw"
+                    loading="lazy"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <figcaption class="mt-3 text-sm text-center text-bronze-light">{p.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <!-- Highlights -->
     <section class="py-16 md:py-20 px-6 bg-cream-dark/50">
